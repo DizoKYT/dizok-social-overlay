@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIZ0K Social Counters</title>
+<style>
+  :root { color-scheme: dark; --text:#f5f6f8; --muted:#a9adb7; }
+  * { box-sizing:border-box }
+  html,body { margin:0; width:100%; height:100%; background:transparent; overflow:hidden; }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); }
+  .wrap { position:absolute; left:50%; bottom:5.5%; transform:translateX(-50%); display:flex; align-items:center; gap:0; padding:13px 18px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:rgba(13,15,20,.78); box-shadow:0 8px 30px rgba(0,0,0,.18); backdrop-filter:blur(10px); white-space:nowrap; }
+  .brand { font-size:10px; font-weight:750; letter-spacing:.16em; color:#b7bbc5; margin-right:18px; }
+  .item { display:flex; align-items:center; gap:9px; padding:0 17px; border-left:1px solid rgba(255,255,255,.12); }
+  .dot { width:7px; height:7px; border-radius:50%; flex:none; }
+  .twitch { background:#a970ff; box-shadow:0 0 9px rgba(169,112,255,.45) }
+  .youtube { background:#ff5555; box-shadow:0 0 9px rgba(255,85,85,.35) }
+  .tiktok { background:#62e2df; box-shadow:0 0 9px rgba(98,226,223,.35) }
+  .name { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.09em; }
+  .count { font-size:17px; font-weight:750; letter-spacing:.01em; font-variant-numeric:tabular-nums; min-width:35px; }
+  .status { position:absolute; right:8px; top:7px; color:rgba(255,255,255,.42); font-size:8px; letter-spacing:.08em; }
+  @media (max-width:650px) {
+    .wrap { transform:translateX(-50%) scale(.78); transform-origin:bottom center; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap" aria-label="DIZ0K Social Counters">
+    <div class="brand">DIZ0K</div>
+    <div class="item"><span class="dot twitch"></span><span class="name">TWITCH</span><span class="count" id="twitch">—</span></div>
+    <div class="item"><span class="dot youtube"></span><span class="name">YOUTUBE</span><span class="count" id="youtube">—</span></div>
+    <div class="item"><span class="dot tiktok"></span><span class="name">TIKTOK</span><span class="count" id="tiktok">—</span></div>
+    <span class="status" id="status">CONNEXION EN ATTENTE</span>
+  </main>
+<script>
+/*
+  Après déploiement du service de statistiques, colle son URL ici.
+  Le service doit renvoyer du JSON au format :
+  {"twitch":123,"youtube":456,"tiktok":789}
+*/
+const COUNTS_API_URL = "";
+const REFRESH_MS = 60_000;
+
+const format = n => Number(n).toLocaleString("fr-FR");
+function show(key, value) {
+  document.getElementById(key).textContent =
+    Number.isFinite(Number(value)) ? format(value) : "—";
+}
+async function refresh() {
+  const status = document.getElementById("status");
+  if (!COUNTS_API_URL) {
+    status.textContent = "API À CONFIGURER";
+    return;
+  }
+  try {
+    const response = await fetch(COUNTS_API_URL, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    ["twitch", "youtube", "tiktok"].forEach(k => show(k, data[k]));
+    status.textContent = "MIS À JOUR";
+  } catch (e) {
+    status.textContent = "RECONNEXION…";
+  }
+}
+refresh();
+setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>
